@@ -63,7 +63,7 @@ export function TensionPanel(props: {
     <div className="tension-heading">
       <div>
         <h3>TRANSPARENT TENSION</h3>
-        <small>ANALYSIS ONLY / NEVER CHANGES EVENTS</small>
+        <small>PROJECT KEY CONTEXT / TRANSPARENT ANALYSIS</small>
       </div>
       {props.report && <strong>{percent(props.report.score_milli)}</strong>}
     </div>

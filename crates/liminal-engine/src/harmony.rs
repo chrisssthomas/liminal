@@ -1,6 +1,6 @@
 use liminal_core::{
     Event, EventId, HarmonyLane, HarmonyLaneId, HarmonyTensionFeedback, NoteEvent, Project,
-    Provenance, derive_seed,
+    Provenance, TensionSettings, derive_seed,
 };
 use liminal_music::{HarmonyCycle, HarmonyRuntime};
 use liminal_time::MusicalTime;
@@ -37,7 +37,7 @@ pub(crate) fn harmony_lane_with_tension_feedback(
     cycle_start: MusicalTime,
     pattern_length: MusicalTime,
 ) -> Result<HarmonyLane, EngineError> {
-    let mut resolved = lane.clone();
+    let mut resolved = harmony_lane_locked_to_project_key(project, lane);
     let HarmonyTensionFeedback::Track {
         source_track_id,
         influence_milli,
@@ -60,6 +60,71 @@ pub(crate) fn harmony_lane_with_tension_feedback(
         *value = u16::try_from((retained + feedback) / 1_000).unwrap_or(1_000);
     }
     Ok(resolved)
+}
+
+fn project_key_allows(settings: &TensionSettings, pitch_class: u8) -> bool {
+    let relative = (pitch_class + 12 - settings.harmony_root) % 12;
+    settings.harmony_pitch_class_mask & (1_u16 << relative) != 0
+}
+
+fn nearest_project_key_pitch_class(settings: &TensionSettings, pitch_class: u8) -> u8 {
+    for distance in 0..=6_u8 {
+        let below = (pitch_class + 12 - distance) % 12;
+        if project_key_allows(settings, below) {
+            return below;
+        }
+        if distance > 0 {
+            let above = (pitch_class + distance) % 12;
+            if project_key_allows(settings, above) {
+                return above;
+            }
+        }
+    }
+    pitch_class
+}
+
+fn nearest_project_key_note(settings: &TensionSettings, pitch: u8) -> u8 {
+    for distance in 0..=127_u8 {
+        if let Some(candidate) = pitch.checked_sub(distance)
+            && project_key_allows(settings, candidate % 12)
+        {
+            return candidate;
+        }
+        if distance > 0
+            && let Some(candidate) = pitch.checked_add(distance)
+            && candidate <= 127
+            && project_key_allows(settings, candidate % 12)
+        {
+            return candidate;
+        }
+    }
+    pitch
+}
+
+fn harmony_lane_locked_to_project_key(project: &Project, lane: &HarmonyLane) -> HarmonyLane {
+    let mut resolved = lane.clone();
+    if !lane.lock_to_project_key {
+        return resolved;
+    }
+    for chord in &mut resolved.chords {
+        let mut locked_mask = 0_u16;
+        for pitch_class in 0..12_u8 {
+            if chord.pitch_class_mask & (1_u16 << pitch_class) != 0 {
+                let locked = nearest_project_key_pitch_class(&project.tension, pitch_class);
+                locked_mask |= 1_u16 << locked;
+            }
+        }
+        chord.root_pitch_class =
+            nearest_project_key_pitch_class(&project.tension, chord.root_pitch_class);
+        chord.bass_pitch_class = chord
+            .bass_pitch_class
+            .map(|pitch_class| nearest_project_key_pitch_class(&project.tension, pitch_class));
+        chord.pitch_class_mask = locked_mask;
+    }
+    for pinned in resolved.voice_leading.pinned_voices.iter_mut().flatten() {
+        *pinned = nearest_project_key_note(&project.tension, *pinned);
+    }
+    resolved
 }
 
 fn pattern_length(project: &Project, lane: &HarmonyLane) -> Result<MusicalTime, EngineError> {

@@ -11,7 +11,8 @@ type Draft = {
   tension_curve: string; recent_history_capacity: number;
   feedback_source_track_id: number | null; feedback_influence_milli: number;
   recent_history_penalty: number; seed_offset: string; velocity: number;
-  channel: number; gate_milli: number; voice_leading: VoiceLeadingSettings;
+  channel: number; gate_milli: number; lock_to_project_key: boolean;
+  voice_leading: VoiceLeadingSettings;
 };
 
 const defaultVoiceLeading: VoiceLeadingSettings = {
@@ -24,9 +25,9 @@ const defaultVoiceLeading: VoiceLeadingSettings = {
 
 const defaultChords = [
   '1|Cmaj9|0|2197|-|180',
-  '2|Dbmaj7/C|1|291|0|720',
-  '3|F#m11|6|2898|-|580',
-  '4|G13sus|7|693|-|430',
+  '2|Dm11|2|693|-|420',
+  '3|Am9|9|2705|-|580',
+  '4|G13sus|7|693|-|680',
 ].join('\n');
 
 const defaultTransitions = [
@@ -52,12 +53,12 @@ function transitionText(transitions: HarmonyTransition[]) {
 function draftFor(lane: HarmonyLane | null): Draft {
   if (!lane) {
     return {
-      lane_id: null, name: 'Liminal chromatic field', enabled: true,
+      lane_id: null, name: 'Liminal diatonic field', enabled: true,
       chords: defaultChords, transitions: defaultTransitions, initial_chord: 1,
-      steps_per_cycle: 4, tension_curve: '180, 720, 580, 430',
+      steps_per_cycle: 4, tension_curve: '180, 420, 580, 680',
       feedback_source_track_id: null, feedback_influence_milli: 500,
       recent_history_capacity: 12, recent_history_penalty: 320, seed_offset: '0',
-      velocity: 82, channel: 0, gate_milli: 900,
+      velocity: 82, channel: 0, gate_milli: 900, lock_to_project_key: true,
       voice_leading: defaultVoiceLeading,
     };
   }
@@ -71,6 +72,7 @@ function draftFor(lane: HarmonyLane | null): Draft {
     recent_history_capacity: lane.recent_history_capacity,
     recent_history_penalty: lane.recent_history_penalty, seed_offset: lane.seed_offset,
     velocity: lane.velocity, channel: lane.channel, gate_milli: lane.gate_milli,
+    lock_to_project_key: lane.lock_to_project_key,
     voice_leading: lane.voice_leading,
   };
 }
@@ -159,6 +161,7 @@ export function HarmonyPanel(props: {
         recent_history_penalty: draft.recent_history_penalty,
         seed_offset: draft.seed_offset, velocity: draft.velocity,
         channel: draft.channel, gate_milli: draft.gate_milli,
+        lock_to_project_key: draft.lock_to_project_key,
         voice_leading: {
           ...draft.voice_leading,
           pinned_voices: Array.from({ length: voiceCount }, (_, index) =>
@@ -230,6 +233,11 @@ export function HarmonyPanel(props: {
       <label>GATE 1-2000<input type="number" min="1" max="2000" value={draft.gate_milli}
         disabled={props.disabled}
         onChange={event => numberField('gate_milli', Number(event.target.value))}/></label>
+      <label><input type="checkbox" checked={draft.lock_to_project_key}
+        disabled={props.disabled}
+        onChange={event => setDraft(current =>
+          ({ ...current, lock_to_project_key: event.target.checked }))}/>
+        LOCK TO PROJECT KEY</label>
       <label>SEED OFFSET<input value={draft.seed_offset} disabled={props.disabled}
         onChange={event => setDraft(current =>
           ({ ...current, seed_offset: event.target.value }))}/></label>

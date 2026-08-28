@@ -3089,6 +3089,7 @@ fn engine_harmony_fixture() -> HarmonyLane {
         velocity: 84,
         channel: 2,
         gate_milli: 820,
+        lock_to_project_key: true,
         voice_leading: VoiceLeadingSettings::default(),
         enabled: true,
     }
@@ -3189,6 +3190,49 @@ fn harmony_late_window_render_replays_runtime_history_exactly() {
         .collect::<Vec<_>>();
     let window = render(&project, time(2, 1), time(3, 1)).unwrap();
     assert_eq!(rendered_signature(&window), rendered_signature(&expected));
+}
+
+#[test]
+fn harmony_project_key_lock_keeps_preview_and_rendered_notes_in_scale() {
+    let mut project = fixture();
+    project.tracks[0].patterns[0].events.clear();
+    project.tension.harmony_root = 2;
+    project.tension.harmony_pitch_class_mask = 2_741;
+    project.harmony_lanes.push(engine_harmony_fixture());
+    project.validate().unwrap();
+
+    let harmony_root = project.tension.harmony_root;
+    let harmony_mask = project.tension.harmony_pitch_class_mask;
+    let in_project_key = |pitch: u8| {
+        let relative = (pitch % 12 + 12 - harmony_root) % 12;
+        harmony_mask & (1_u16 << relative) != 0
+    };
+    let preview = evaluate_harmony_cycle(&project, HarmonyLaneId(41), 0).unwrap();
+    assert!(
+        preview
+            .steps
+            .iter()
+            .flat_map(|step| &step.pitches)
+            .all(|pitch| in_project_key(*pitch))
+    );
+
+    let rendered = render_take(&project, MusicalTime::ZERO, time(1, 1)).unwrap();
+    assert!(
+        rendered
+            .iter()
+            .filter(|event| { event.kind == MessageKind::NoteOn && event.data2 > 0 })
+            .all(|event| in_project_key(event.data1))
+    );
+
+    project.harmony_lanes[0].lock_to_project_key = false;
+    let unlocked = evaluate_harmony_cycle(&project, HarmonyLaneId(41), 0).unwrap();
+    assert!(
+        unlocked
+            .steps
+            .iter()
+            .flat_map(|step| &step.pitches)
+            .any(|pitch| !in_project_key(*pitch))
+    );
 }
 
 fn engine_motif_fixture() -> MotifLane {

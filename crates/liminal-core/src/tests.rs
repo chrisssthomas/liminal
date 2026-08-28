@@ -1222,6 +1222,7 @@ fn harmony_fixture() -> HarmonyLane {
         velocity: 80,
         channel: 0,
         gate_milli: 900,
+        lock_to_project_key: true,
         voice_leading: VoiceLeadingSettings::default(),
         enabled: true,
     }
@@ -1262,6 +1263,21 @@ fn harmony_graphs_validate_targets_transitions_voice_constraints_and_round_trip(
         duplicate.validate(),
         Err(ValidationError::DuplicateHarmonyLaneId)
     );
+}
+
+#[test]
+fn legacy_harmony_lane_without_key_lock_defaults_to_safe_playback() {
+    let mut project = valid_project();
+    project.harmony_lanes.push(harmony_fixture());
+    let mut json = serde_json::to_value(project).unwrap();
+    json["harmony_lanes"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("lock_to_project_key");
+
+    let migrated: Project = serde_json::from_value(json).unwrap();
+    assert!(migrated.harmony_lanes[0].lock_to_project_key);
+    migrated.validate().unwrap();
 }
 #[test]
 fn tuning_definitions_output_modes_and_fallback_channels_are_validated() {

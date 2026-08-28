@@ -754,8 +754,16 @@ pub struct HarmonyLane {
     pub velocity: u8,
     pub channel: u8,
     pub gate_milli: u16,
+    /// Constrains generated chord tones to the project harmony root and scale mask.
+    /// This defaults on so older projects gain safe, in-key playback after upgrading.
+    #[serde(default = "harmony_key_lock_default")]
+    pub lock_to_project_key: bool,
     pub voice_leading: VoiceLeadingSettings,
     pub enabled: bool,
+}
+
+fn harmony_key_lock_default() -> bool {
+    true
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MotifVariationKind {

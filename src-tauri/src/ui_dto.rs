@@ -308,6 +308,7 @@ pub(super) struct UiHarmonyLane {
     pub(super) velocity: u8,
     pub(super) channel: u8,
     pub(super) gate_milli: u16,
+    pub(super) lock_to_project_key: bool,
     pub(super) voice_leading: UiVoiceLeading,
     pub(super) enabled: bool,
 }

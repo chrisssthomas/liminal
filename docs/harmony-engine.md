@@ -2,6 +2,8 @@
 
 LIMINAL's harmony lane is a deterministic chord generator attached to one track and one pattern. It follows an explicit weighted directed graph, shapes choices with a visible 0..1000 tension curve and bounded recent-history penalty, then chooses an in-range polyphonic voicing with an inspectable cost model. The generator uses the same render path as live playback, MIDI export, finite takes, tension analysis, and freeze.
 
+Harmony lanes are locked to the project key by default. The project key is the root and pitch-class mask in the Harmony tool's **Project Key Context** section. The lock applies consistently to previews, live MIDI, and frozen notes. Turn off **Lock to project key** on a lane only when deliberate chromatic or outside harmony is wanted.
+
 ## Desktop workflow
 
 1. Select the target track and active pattern, then stop transport.
@@ -18,7 +20,7 @@ The chord table uses:
 ~~~text
 id|symbol|root pitch class|12-bit pitch-class mask|bass pitch class or -|tension
 1|Cmaj9|0|2197|-|180
-2|Dbmaj7/C|1|291|0|720
+2|Dm11|2|693|-|420
 ~~~
 
 The transition table uses:

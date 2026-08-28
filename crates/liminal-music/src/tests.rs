@@ -220,6 +220,7 @@ fn harmony_lane() -> HarmonyLane {
         velocity: 84,
         channel: 0,
         gate_milli: 900,
+        lock_to_project_key: true,
         voice_leading: VoiceLeadingSettings::default(),
         enabled: true,
     }

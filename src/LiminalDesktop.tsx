@@ -1244,6 +1244,7 @@ export function LiminalDesktop() {
           velocity: request.velocity,
           channel: request.channel,
           gateMilli: request.gate_milli,
+          lockToProjectKey: request.lock_to_project_key,
           voiceLeading: {
             voiceCount: voice.voice_count,
             lowestNote: voice.lowest_note,

@@ -420,6 +420,7 @@ export type HarmonyLane = {
   velocity: number;
   channel: number;
   gate_milli: number;
+  lock_to_project_key: boolean;
   voice_leading: VoiceLeadingSettings;
   enabled: boolean;
 };

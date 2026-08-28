@@ -71,6 +71,7 @@ pub(super) struct HarmonyLaneUpdate {
     velocity: u8,
     channel: u8,
     gate_milli: u16,
+    lock_to_project_key: bool,
     voice_leading: VoiceLeadingUpdate,
     enabled: bool,
 }
@@ -139,6 +140,7 @@ fn lane_from_update(project: &Project, update: HarmonyLaneUpdate) -> Result<Harm
         velocity: update.velocity,
         channel: update.channel,
         gate_milli: update.gate_milli,
+        lock_to_project_key: update.lock_to_project_key,
         voice_leading: VoiceLeadingSettings {
             voice_count: update.voice_leading.voice_count,
             lowest_note: update.voice_leading.lowest_note,
@@ -277,6 +279,7 @@ mod tests {
             velocity: 82,
             channel: 0,
             gate_milli: 880,
+            lock_to_project_key: true,
             voice_leading: VoiceLeadingUpdate {
                 voice_count: 4,
                 lowest_note: 48,

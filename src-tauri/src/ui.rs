@@ -644,6 +644,7 @@ pub(super) fn ui_project(project: &Project) -> UiProject {
                 velocity: lane.velocity,
                 channel: lane.channel,
                 gate_milli: lane.gate_milli,
+                lock_to_project_key: lane.lock_to_project_key,
                 voice_leading: UiVoiceLeading {
                     voice_count: lane.voice_leading.voice_count,
                     lowest_note: lane.voice_leading.lowest_note,
