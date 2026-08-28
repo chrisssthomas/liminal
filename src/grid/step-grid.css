@@ -1,0 +1,149 @@
+.step-grid-editor {
+  min-width: 0;
+  border: 1px solid #293129;
+  background: #101411;
+}
+
+.step-grid-controls {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  padding: 10px;
+  border-bottom: 1px solid #293129;
+}
+
+.step-grid-controls label {
+  color: #77827a;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.step-grid-controls input {
+  display: block;
+  width: 68px;
+  margin-top: 4px;
+  padding: 5px;
+  border: 1px solid #303a32;
+  background: #131815;
+  color: #d7ddd8;
+  font: inherit;
+}
+
+.step-grid-controls span {
+  margin-left: auto;
+  color: #657067;
+  font-size: 10px;
+}
+
+.step-grid-readonly {
+  margin: 0;
+  padding: 7px 10px;
+  color: #d5a85a;
+  font-size: 11px;
+}
+
+.step-grid-scroll {
+  overflow: auto;
+  max-height: 520px;
+}
+
+.step-grid {
+  display: grid;
+  min-width: max-content;
+}
+
+.step-grid-row {
+  display: contents;
+}
+
+.step-grid-corner,
+.step-grid-step,
+.step-grid-pitch {
+  position: sticky;
+  z-index: 2;
+  background: #151a16;
+  color: #77827a;
+  font-size: 10px;
+  text-align: center;
+}
+
+.step-grid-corner,
+.step-grid-step {
+  top: 0;
+  min-height: 32px;
+  border-bottom: 1px solid #303630;
+}
+
+.step-grid-step b,
+.step-grid-step small {
+  display: block;
+}
+
+.step-grid-step small {
+  overflow: hidden;
+  color: #59625b;
+  font-size: 8px;
+}
+
+.step-grid-pitch {
+  left: 0;
+  padding: 7px 4px;
+  border-right: 1px solid #303630;
+}
+
+.step-grid-cell {
+  min-height: 29px;
+  padding: 0;
+  border: 1px solid #1e251f;
+  background: #111612;
+  color: #111612;
+  font-size: 9px;
+}
+
+.step-grid-cell:nth-child(4n + 2) {
+  border-left-color: #364138;
+}
+
+.step-grid-cell:hover:not(:disabled) {
+  background: #263029;
+}
+
+.step-grid-cell.active {
+  border-color: #7da783;
+  background: #4c7354;
+  color: #e6eee7;
+}
+
+.step-grid-cell:disabled {
+  cursor: default;
+  opacity: .65;
+}
+
+@media (max-width: 1100px) {
+  .step-grid-controls {
+    flex-wrap: wrap;
+  }
+
+  .step-grid-controls span {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+.step-grid-preview {
+  min-height: 100vh;
+  padding: 28px;
+  background: #0b0d0c;
+}
+
+.step-grid-preview h1 {
+  margin: 0 0 8px;
+  color: #b7ffca;
+  font-size: 15px;
+  letter-spacing: .12em;
+}
+
+.step-grid-preview > p {
+  margin: 0 0 20px;
+  color: #77827a;
+  font-size: 11px;
+}

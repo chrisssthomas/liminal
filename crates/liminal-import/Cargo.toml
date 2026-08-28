@@ -1,0 +1,16 @@
+[package]
+name = "liminal-import"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+blake3.workspace = true
+liminal-core = { path = "../liminal-core" }
+liminal-time = { path = "../liminal-time" }
+midly.workspace = true
+thiserror.workspace = true
+[dev-dependencies]
+liminal-engine = { path = "../liminal-engine" }
+liminal-export = { path = "../liminal-export" }

@@ -1,0 +1,9 @@
+[package]
+name = "liminal-evolution"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+liminal-core = { path = "../liminal-core" }

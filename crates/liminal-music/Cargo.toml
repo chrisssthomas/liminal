@@ -1,0 +1,12 @@
+[package]
+name = "liminal-music"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+liminal-core = { path = "../liminal-core" }
+liminal-time = { path = "../liminal-time" }
+serde.workspace = true
+thiserror.workspace = true

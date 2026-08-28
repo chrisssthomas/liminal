@@ -1,0 +1,16 @@
+[package]
+name = "liminal-export"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+liminal-core = { path = "../liminal-core" }
+liminal-engine = { path = "../liminal-engine" }
+liminal-time = { path = "../liminal-time" }
+midly.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile = "3.23"

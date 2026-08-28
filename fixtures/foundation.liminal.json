@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "Foundation",
+  "root_seed": 7,
+  "tempo_bpm": 120.0,
+  "loop_start": { "numerator": 0, "denominator": 1 },
+  "loop_end": { "numerator": 4, "denominator": 1 },
+  "tracks": [{
+    "id": 1,
+    "name": "Drums",
+    "muted": false,
+    "route": { "destination": "mock", "channel_override": 9, "latency_micros": 0 },
+    "active_pattern": 1,
+    "patterns": [{
+      "id": 1,
+      "name": "Foundation",
+      "length": { "numerator": 4, "denominator": 1 },
+      "seed": 9,
+      "events": [
+        { "Note": { "id": 1, "start": { "numerator": 0, "denominator": 1 }, "duration": { "numerator": 1, "denominator": 8 }, "pitch": 36, "velocity": 112, "release_velocity": null, "channel": 9, "timing_offset_micros": -1200, "provenance": "Authored" } },
+        { "Note": { "id": 2, "start": { "numerator": 2, "denominator": 1 }, "duration": { "numerator": 1, "denominator": 8 }, "pitch": 38, "velocity": 104, "release_velocity": null, "channel": 9, "timing_offset_micros": 3500, "provenance": "Authored" } }
+      ]
+    }]
+  }]
+}

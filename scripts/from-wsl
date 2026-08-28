@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+task="${1:-test}"
+case "$task" in
+  check|test|dev|bundle|install) ;;
+  *)
+    echo "usage: bash scripts/from-wsl [check|test|dev|bundle|install]" >&2
+    exit 2
+    ;;
+esac
+
+project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+windows_script="$(wslpath -w "$project_root/scripts/windows-target.ps1")"
+
+exec powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass \
+  -File "$windows_script" -Task "$task"

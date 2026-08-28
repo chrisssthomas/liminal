@@ -1,0 +1,48 @@
+name: LIMINAL
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+jobs:
+  linux-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test --workspace --exclude liminal-app
+      - run: cargo clippy --workspace --exclude liminal-app --all-targets -- -D warnings
+
+  windows-bundle:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: cargo test --workspace --all-targets
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: npm run tauri -- build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: liminal-windows
+          path: |
+            target/release/liminal-app.exe
+            target/release/bundle/msi/*.msi
+            target/release/bundle/nsis/*-setup.exe

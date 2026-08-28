@@ -1,0 +1,12 @@
+[package]
+name = "liminal-control"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+liminal-core = { path = "../liminal-core" }
+
+[dev-dependencies]
+liminal-time = { path = "../liminal-time" }

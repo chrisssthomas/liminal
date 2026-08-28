@@ -1,0 +1,64 @@
+{
+    "$schema":  "https://schema.tauri.app/config/2",
+    "productName":  "LIMINAL",
+    "version":  "0.2.1",
+    "identifier":  "audio.liminal.sequencer",
+    "build":  {
+                  "beforeDevCommand":  "npm run dev",
+                  "devUrl":  "http://localhost:1420",
+                  "beforeBuildCommand":  "npm run build",
+                  "frontendDist":  "../dist"
+              },
+    "app":  {
+                "windows":  [
+                                {
+                                    "title":  "LIMINAL",
+                                    "width":  1280,
+                                    "height":  760,
+                                    "minWidth":  1000,
+                                    "minHeight":  640
+                                }
+                            ],
+                "security":  {
+                                 "csp":  null
+                             }
+            },
+    "bundle":  {
+                   "active":  true,
+                   "targets":  "all",
+                   "resources":  [
+                                     "../LICENSE.md",
+                                     "../docs/third-party-notices.md",
+                                     "../docs/getting-started.md",
+                                     "../docs/updating.md",
+                                     "../docs/user-guide.md",
+                                     "../docs/ableton-live.md",
+                                     "../docs/pattern-graph.md",
+                                     "../docs/pulse-script.md",
+                                     "../docs/tension-model.md",
+                                     "../docs/harmony-engine.md",
+                                     "../docs/motif-engine.md",
+                                     "../docs/rhythm-engine.md",
+                                     "../docs/cross-track-relationships.md",
+                                     "../docs/project-file-format.md",
+                                     "../docs/timing-diagnostics.md",
+                                     "../docs/troubleshooting-stuck-notes.md",
+                                     "../docs/implementation-status.md"
+                                 ],
+                   "icon":  [
+                                "icons/32x32.png",
+                                "icons/128x128.png",
+                                "icons/128x128@2x.png",
+                                "icons/icon.ico"
+                            ],
+                   "windows":  {
+                                   "wix":  {
+                                               "upgradeCode":  "9468005f-3826-5792-a040-a79614704c84"
+                                           },
+                                   "nsis":  {
+                                                "installMode":  "currentUser"
+                                            },
+                                   "allowDowngrades":  false
+                               }
+               }
+}

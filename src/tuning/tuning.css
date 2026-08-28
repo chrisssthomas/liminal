@@ -1,0 +1,41 @@
+.tuning-panel {
+  grid-column: 1 / -1;
+  margin: 0 18px 18px;
+  padding: 16px;
+  border: 1px solid #334038;
+  background: #101512;
+}
+.tuning-panel header, .tuning-actions, .tuning-preview-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tuning-panel header strong { color: #cfe3d5; font-size: 12px; }
+.tuning-panel header span, .tuning-panel p { color: #738178; font-size: 10px; letter-spacing: .05em; }
+.tuning-import-grid, .tuning-output-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+  align-items: end;
+}
+.tuning-panel label { color: #7f8d84; font-size: 10px; letter-spacing: .08em; }
+.tuning-panel input, .tuning-panel select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 5px;
+  padding: 7px;
+  color: #d7ddd8;
+  background: #131815;
+  border: 1px solid #303a32;
+}
+.tuning-preview-controls { justify-content: flex-start; }
+.tuning-preview-controls label { max-width: 150px; }
+.tuning-preview-controls > input { width: 90px; }
+.tuning-diagnostics { max-height: 260px; overflow: auto; margin-top: 12px; border: 1px solid #28332c; }
+.tuning-diagnostics table { width: 100%; border-collapse: collapse; font: 11px ui-monospace, monospace; }
+.tuning-diagnostics th, .tuning-diagnostics td { padding: 6px 8px; text-align: right; border-bottom: 1px solid #202a24; }
+.tuning-diagnostics th { position: sticky; top: 0; color: #93ab9b; background: #151c18; }
+.tuning-diagnostics .disabled-key { color: #6f5d5d; }

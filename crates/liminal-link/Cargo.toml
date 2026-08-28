@@ -1,0 +1,11 @@
+[package]
+name = "liminal-link"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rusty_link = { path = "../../vendor/rusty_link" }
+serde.workspace = true
+thiserror.workspace = true

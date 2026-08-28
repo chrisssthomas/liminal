@@ -1,0 +1,18 @@
+[package]
+name = "liminal-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+clap.workspace = true
+liminal-core = { path = "../liminal-core" }
+liminal-engine = { path = "../liminal-engine" }
+liminal-script = { path = "../liminal-script" }
+liminal-export = { path = "../liminal-export" }
+liminal-link = { path = "../liminal-link" }
+liminal-import = { path = "../liminal-import" }
+liminal-midi = { path = "../liminal-midi" }
+liminal-time = { path = "../liminal-time" }
+serde_json.workspace = true

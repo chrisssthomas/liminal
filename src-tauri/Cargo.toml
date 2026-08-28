@@ -1,0 +1,29 @@
+[package]
+name = "liminal-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "liminal_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.4", features = [] }
+
+[dependencies]
+liminal-core = { path = "../crates/liminal-core" }
+liminal-control = { path = "../crates/liminal-control" }
+liminal-engine = { path = "../crates/liminal-engine" }
+liminal-evolution = { path = "../crates/liminal-evolution" }
+liminal-midi = { path = "../crates/liminal-midi" }
+liminal-link = { path = "../crates/liminal-link" }
+liminal-music = { path = "../crates/liminal-music" }
+liminal-script = { path = "../crates/liminal-script" }
+liminal-time = { path = "../crates/liminal-time" }
+liminal-tuning = { path = "../crates/liminal-tuning" }
+liminal-export = { path = "../crates/liminal-export" }
+liminal-import = { path = "../crates/liminal-import" }
+serde.workspace = true
+tauri = { version = "2.8", features = [] }

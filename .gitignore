@@ -1,0 +1,8 @@
+/target/
+/target-win/
+/target-*/
+/node_modules/
+/dist/
+/.tauri/
+vendor/**/ssl/*.pem
+*.log

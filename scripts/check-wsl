@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$project_root"
+
+if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
+  # shellcheck source=/dev/null
+  source "$HOME/.nvm/nvm.sh"
+fi
+
+command -v node >/dev/null || {
+  echo "Linux Node.js is missing. Install it with nvm." >&2
+  exit 1
+}
+command -v cargo >/dev/null || {
+  echo "Linux Rust is missing. Install it with rustup." >&2
+  exit 1
+}
+
+npm ci
+npm run build
+cargo test --workspace --exclude liminal-app
+cargo clippy --workspace --exclude liminal-app --all-targets -- -D warnings
