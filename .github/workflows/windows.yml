@@ -26,7 +26,8 @@ jobs:
       - run: cargo clippy --workspace --exclude liminal-app --all-targets -- -D warnings
 
   windows-bundle:
-    runs-on: windows-latest
+    # RC4's generated MIDI projection requires its matching VS2022 C++/WinRT headers.
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
