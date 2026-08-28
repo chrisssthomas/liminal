@@ -40,7 +40,18 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm run build
-      - run: cargo test --workspace --all-targets --quiet
+      - name: Run Windows tests
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:RUNNER_TEMP "liminal-cargo-test.log"
+          & cargo test --workspace --all-targets --quiet *> $log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            Write-Host "Cargo tests failed; showing the final 250 log lines."
+            Get-Content -LiteralPath $log -Tail 250
+            exit $code
+          }
+          Get-Content -LiteralPath $log -Tail 40
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: npm run tauri -- build
       - uses: actions/upload-artifact@v4
