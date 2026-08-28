@@ -52,11 +52,13 @@ jobs:
             $interesting = Get-Content -LiteralPath $log |
               Where-Object { $_ -match '(?i)(error|fail|panic|assert|caused by)' } |
               Select-Object -Last 80
-            @($interesting; Get-Content -LiteralPath $log -Tail 20) |
-              ForEach-Object {
-                if ($_.Length -gt 1000) { $_.Substring(0, 1000) + "... [line truncated]" }
-                else { $_ }
-              }
+            $diagnostics = @($interesting; Get-Content -LiteralPath $log -Tail 20) |
+              Select-Object -Unique -Last 10
+            foreach ($line in $diagnostics) {
+              $bounded = if ($line.Length -gt 500) { $line.Substring(0, 500) + "..." } else { $line }
+              $escaped = $bounded.Replace("%", "%25").Replace("`r", "%0D").Replace("`n", "%0A")
+              Write-Output "::error title=Windows cargo test::$escaped"
+            }
             exit $code
           }
           Get-Content -LiteralPath $log -Tail 40
