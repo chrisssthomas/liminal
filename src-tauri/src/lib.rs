@@ -61,7 +61,7 @@ mod tuning_commands;
 mod ui;
 mod ui_dto;
 
-use foundation::foundation_project;
+use foundation::{foundation_project, route_project_to_managed};
 #[cfg(test)]
 use procedural_commands::freeze_lane;
 #[cfg(test)]

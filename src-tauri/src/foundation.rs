@@ -317,3 +317,9 @@ pub(super) fn foundation_project() -> Project {
         tension: Default::default(),
     }
 }
+
+pub(super) fn route_project_to_managed(project: &mut Project) {
+    for track in &mut project.tracks {
+        track.route.destination = MANAGED_VIRTUAL_OUTPUT_ID.into();
+    }
+}

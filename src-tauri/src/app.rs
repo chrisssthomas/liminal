@@ -2,12 +2,8 @@ use std::sync::{Arc, Mutex};
 
 use liminal_engine::Transport;
 use liminal_link::LinkController;
-use liminal_midi::{
-    MANAGED_VIRTUAL_OUTPUT_ID, MidiClockState, managed_virtual_port_status,
-    shutdown_managed_virtual_port,
-};
+use liminal_midi::{MidiClockState, shutdown_managed_virtual_port};
 
-use crate::foundation::foundation_project;
 use crate::runtime_state::{AppState, EditHistory, ExternalClockMonitor, LinkTempoMonitor};
 use crate::{
     controller_commands, drum_role_commands, evolution_commands, expression_commands,
@@ -16,14 +12,11 @@ use crate::{
     relationship_commands, seed_commands, settings_commands, tension_commands, transform_commands,
     transport_commands, tuning_commands,
 };
+use crate::{foundation_project, route_project_to_managed};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut initial_project = foundation_project();
-    if managed_virtual_port_status().is_ready() {
-        for track in &mut initial_project.tracks {
-            track.route.destination = MANAGED_VIRTUAL_OUTPUT_ID.into();
-        }
-    }
+    route_project_to_managed(&mut initial_project);
     let transport = Transport::from_project(&initial_project);
     let link = Arc::new(
         LinkController::new(initial_project.tempo_bpm).expect("valid foundation Link tempo"),

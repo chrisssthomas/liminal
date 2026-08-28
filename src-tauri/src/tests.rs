@@ -15,6 +15,27 @@ fn native_link_monitor_applies_session_tempo_without_ui_polling() {
 
     assert!((project.lock().unwrap().tempo_bpm - 91.25).abs() < f64::EPSILON);
 }
+
+#[test]
+fn managed_default_route_is_applied_without_a_runtime_probe() {
+    let mut project = foundation_project();
+    assert!(
+        project
+            .tracks
+            .iter()
+            .all(|track| track.route.destination == "mock")
+    );
+
+    route_project_to_managed(&mut project);
+
+    assert!(
+        project
+            .tracks
+            .iter()
+            .all(|track| { track.route.destination == liminal_midi::MANAGED_VIRTUAL_OUTPUT_ID })
+    );
+}
+
 #[test]
 fn empty_project_has_four_valid_tracks_without_material() {
     let project = empty_project();

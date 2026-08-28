@@ -75,11 +75,7 @@ pub(super) fn new_empty_project(state: tauri::State<AppState>) -> Result<UiProje
         return Err("stop transport before creating a project".into());
     }
     let mut project = empty_project();
-    if managed_virtual_port_status().is_ready() {
-        for track in &mut project.tracks {
-            track.route.destination = MANAGED_VIRTUAL_OUTPUT_ID.into();
-        }
-    }
+    route_project_to_managed(&mut project);
     project.validate().map_err(|error| error.to_string())?;
     apply_link_configuration(&state, &project)?;
     *state.transport.lock().map_err(|error| error.to_string())? = Transport::from_project(&project);
