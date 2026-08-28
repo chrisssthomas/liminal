@@ -47,8 +47,16 @@ jobs:
           & cargo test --workspace --all-targets --quiet *> $log
           $code = $LASTEXITCODE
           if ($code -ne 0) {
-            Write-Host "Cargo tests failed; showing the final 250 log lines."
-            Get-Content -LiteralPath $log -Tail 250
+            $size = (Get-Item -LiteralPath $log).Length
+            Write-Host "Cargo tests failed; captured $size bytes."
+            $interesting = Get-Content -LiteralPath $log |
+              Where-Object { $_ -match '(?i)(error|fail|panic|assert|caused by)' } |
+              Select-Object -Last 80
+            @($interesting; Get-Content -LiteralPath $log -Tail 20) |
+              ForEach-Object {
+                if ($_.Length -gt 1000) { $_.Substring(0, 1000) + "... [line truncated]" }
+                else { $_ }
+              }
             exit $code
           }
           Get-Content -LiteralPath $log -Tail 40
