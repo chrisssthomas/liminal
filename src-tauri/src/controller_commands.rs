@@ -9,7 +9,7 @@ use liminal_core::{
     ControllerMapping, ControllerMappingId, ControllerMappingMode, ControllerTarget,
     MidiControlSource,
 };
-use liminal_midi::InputEventTap;
+use liminal_midi::{InputEventTap, MidiClockState};
 
 use super::*;
 
@@ -130,20 +130,17 @@ impl Drop for ControllerInputWorker {
     }
 }
 
-pub(super) fn connect_input_runtime(
-    state: &AppState,
+pub(super) fn connect_input_runtime_owned(
     port_id: &str,
+    clock: Arc<MidiClockState>,
+    project: Arc<Mutex<Project>>,
+    project_path: Arc<Mutex<Option<PathBuf>>>,
+    playback: Arc<Mutex<Option<PlaybackSession>>>,
+    runtime: Arc<ControllerRuntimeState>,
 ) -> Result<(InputMonitor, ControllerInputWorker), String> {
-    let (monitor, tap) =
-        InputMonitor::connect_with_clock_state_and_tap(port_id, Some(Arc::clone(&state.clock)))
-            .map_err(|error| error.to_string())?;
-    let worker = ControllerInputWorker::start(
-        tap,
-        Arc::clone(&state.project),
-        Arc::clone(&state.project_path),
-        Arc::clone(&state.playback),
-        Arc::clone(&state.controller_runtime),
-    )?;
+    let (monitor, tap) = InputMonitor::connect_with_clock_state_and_tap(port_id, Some(clock))
+        .map_err(|error| error.to_string())?;
+    let worker = ControllerInputWorker::start(tap, project, project_path, playback, runtime)?;
     Ok((monitor, worker))
 }
 

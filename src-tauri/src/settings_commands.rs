@@ -1,4 +1,5 @@
 use super::*;
+use crate::native_task::{MIDI_OPERATION_TIMEOUT, bounded_native_call};
 
 #[tauri::command]
 pub(super) fn project_summary(state: tauri::State<AppState>) -> Result<UiProject, String> {
@@ -168,8 +169,8 @@ pub(super) fn freeze_performance_take(
     Ok(ui_project(&project))
 }
 #[tauri::command]
-pub(super) fn set_midi_clock_slave(
-    state: tauri::State<AppState>,
+pub(super) async fn set_midi_clock_slave(
+    state: tauri::State<'_, AppState>,
     enabled: bool,
     input_port: Option<String>,
 ) -> Result<UiProject, String> {
@@ -186,7 +187,29 @@ pub(super) fn set_midi_clock_slave(
         let port = input_port
             .as_deref()
             .ok_or_else(|| "select a MIDI Clock input first".to_owned())?;
-        Some(controller_commands::connect_input_runtime(&state, port)?)
+        let port = port.to_owned();
+        let clock = Arc::clone(&state.clock);
+        let project = Arc::clone(&state.project);
+        let project_path = Arc::clone(&state.project_path);
+        let playback = Arc::clone(&state.playback);
+        let runtime = Arc::clone(&state.controller_runtime);
+        Some(
+            bounded_native_call(
+                "external MIDI Clock input connection",
+                MIDI_OPERATION_TIMEOUT,
+                move || {
+                    controller_commands::connect_input_runtime_owned(
+                        &port,
+                        clock,
+                        project,
+                        project_path,
+                        playback,
+                        runtime,
+                    )
+                },
+            )
+            .await?,
+        )
     } else {
         None
     };
@@ -262,8 +285,8 @@ pub(super) fn save_project_file(state: tauri::State<AppState>, path: String) -> 
 }
 
 #[tauri::command]
-pub(super) fn load_project_file(
-    state: tauri::State<AppState>,
+pub(super) async fn load_project_file(
+    state: tauri::State<'_, AppState>,
     path: String,
 ) -> Result<UiProject, String> {
     if state
@@ -281,10 +304,29 @@ pub(super) fn load_project_file(
             .input_port
             .as_deref()
             .ok_or_else(|| "saved external Clock input is missing".to_owned())?;
+        let port = port.to_owned();
+        let clock = Arc::clone(&state.clock);
+        let project_state = Arc::clone(&state.project);
+        let project_path = Arc::clone(&state.project_path);
+        let playback = Arc::clone(&state.playback);
+        let runtime = Arc::clone(&state.controller_runtime);
         Some(
-            controller_commands::connect_input_runtime(&state, port).map_err(|error| {
-                format!("saved external Clock input could not reconnect: {error}")
-            })?,
+            bounded_native_call(
+                "saved external MIDI Clock input connection",
+                MIDI_OPERATION_TIMEOUT,
+                move || {
+                    controller_commands::connect_input_runtime_owned(
+                        &port,
+                        clock,
+                        project_state,
+                        project_path,
+                        playback,
+                        runtime,
+                    )
+                },
+            )
+            .await
+            .map_err(|error| format!("saved external Clock input could not reconnect: {error}"))?,
         )
     } else {
         None

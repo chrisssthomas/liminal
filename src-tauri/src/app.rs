@@ -46,6 +46,7 @@ pub fn run() {
             history: Arc::new(Mutex::new(EditHistory::default())),
             transport: Mutex::new(transport),
             playback,
+            transport_transition: Arc::new(std::sync::atomic::AtomicU8::new(0)),
             input_monitor: Mutex::new(None),
             recording: Mutex::new(None),
             controller_worker: Mutex::new(None),

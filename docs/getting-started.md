@@ -27,6 +27,8 @@ LIMINAL is a standalone MIDI sequencer. On Windows it publishes an app-owned end
 7. New LIMINAL projects route all tracks to the built-in endpoint automatically when it is online. For an older project, choose it under **MIDI Routing** and press **Route All Tracks Here**.
 8. Press **Start**. The Live MIDI indicator should flash and each track should receive its assigned channel.
 
+Start and Stop show an explicit transition state while native ports connect or close. If a Windows MIDI driver does not answer within five seconds, LIMINAL reports a timeout and remains interactive. Refresh the MIDI list or choose another output, then retry; restarting the app is not required.
+
 The starter project uses separate channels for Drums, Bass, Harmony, and Lead. During first testing, select **All Channels** on one Live track to rule out a channel mismatch. If you do not want to install the preview runtime, an existing MIDI 1.0 loopback such as loopMIDI remains a supported fallback and appears in the same output selector.
 
 ## 3. Synchronize transport

@@ -112,6 +112,9 @@ export function LiminalDesktop() {
   const [controllerRuntime, setControllerRuntime] = useState<ControllerRuntimeStatus | null>(null);
   const controllerActionsRef = useRef(0);
   const [playing, setPlaying] = useState(false);
+  const [transportBusy, setTransportBusy] = useState<'starting' | 'stopping' | null>(null);
+  const [panicBusy, setPanicBusy] = useState(false);
+  const [inputBusy, setInputBusy] = useState(false);
   const [recording, setRecording] = useState(false);
   const [midiActivity, setMidiActivity] = useState(0);
   const [droppedInput, setDroppedInput] = useState(0);
@@ -529,26 +532,36 @@ export function LiminalDesktop() {
           tempo_bpm: snapshot.tempo_bpm,
         });
 
-        if (!project.link_start_stop_sync || snapshot.is_playing === playing) {
+        if (!project.link_start_stop_sync || snapshot.is_playing === playing || transportBusy) {
           linkTransition.current = null;
           return;
         }
         if (linkTransition.current === snapshot.is_playing) return;
         linkTransition.current = snapshot.is_playing;
         if (snapshot.is_playing) {
-          await invoke('start_transport');
-          if (!cancelled) {
-            setPlaying(true);
-            setStatus('Link transport started on the shared quantum');
+          setTransportBusy('starting');
+          try {
+            await invoke('start_transport');
+            if (!cancelled) {
+              setPlaying(true);
+              setStatus('Link transport started on the shared quantum');
+            }
+          } finally {
+            if (!cancelled) setTransportBusy(null);
           }
         } else {
-          const report = await invoke<PlaybackReport>('stop_transport');
-          const summary = await invoke<ProjectSummary>('project_summary');
-          if (!cancelled) {
-            setProject(summary);
-            setPlaying(false);
-            setLastRouteStatuses(report.route_statuses);
-            setStatus('Link transport stopped / ' + report.messages_sent + ' MIDI messages');
+          setTransportBusy('stopping');
+          try {
+            const report = await invoke<PlaybackReport>('stop_transport');
+            const summary = await invoke<ProjectSummary>('project_summary');
+            if (!cancelled) {
+              setProject(summary);
+              setPlaying(false);
+              setLastRouteStatuses(report.route_statuses);
+              setStatus('Link transport stopped / ' + report.messages_sent + ' MIDI messages');
+            }
+          } finally {
+            if (!cancelled) setTransportBusy(null);
           }
         }
       } catch (error) {
@@ -564,7 +577,7 @@ export function LiminalDesktop() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [project?.link_enabled, project?.link_start_stop_sync, playing]);
+  }, [project?.link_enabled, project?.link_start_stop_sync, playing, transportBusy]);
   useEffect(() => {
     if (!project?.midi_clock_slave_enabled) {
       setClock(null);
@@ -954,6 +967,9 @@ export function LiminalDesktop() {
     }
   };
   const chooseInput = async (id: string) => {
+    if (inputBusy) return;
+    const previousInputId = inputId;
+    setInputBusy(true);
     try {
       if (!id) {
         if (project?.midi_clock_slave_enabled) {
@@ -982,7 +998,10 @@ export function LiminalDesktop() {
         setStatus('input monitor armed');
       }
     } catch (error) {
+      setInputId(previousInputId);
       setStatus('input error: ' + String(error));
+    } finally {
+      setInputBusy(false);
     }
   };
   const armControllerLearn = async () => {
@@ -1759,6 +1778,10 @@ export function LiminalDesktop() {
   };
 
   const transport = async () => {
+    if (transportBusy) return;
+    const transition = playing ? 'stopping' : 'starting';
+    setTransportBusy(transition);
+    setStatus(playing ? 'Stopping MIDI safely…' : 'Connecting MIDI outputs…');
     try {
       if (playing) {
         const report = await invoke<PlaybackReport>('stop_transport');
@@ -1781,11 +1804,19 @@ export function LiminalDesktop() {
       }
     } catch (error) {
       setPlaying(false);
-      setStatus(`transport error: ${String(error)}`);
+      const detail = String(error);
+      setStatus(detail.includes('timed out')
+        ? `MIDI ${transition} timed out; LIMINAL is still usable. Refresh MIDI or choose another output.`
+        : `transport error: ${detail}`);
+    } finally {
+      setTransportBusy(null);
     }
   };
 
   const panicMidi = async () => {
+    if (panicBusy) return;
+    setPanicBusy(true);
+    setStatus('Sending All Notes Off…');
     try {
       const report = await invoke<PanicReport>('panic_midi');
       const clean = report.failures.length === 0 && report.active_notes_remaining === 0;
@@ -1794,6 +1825,8 @@ export function LiminalDesktop() {
         : `PANIC incomplete / ${report.routes_reached} of ${report.routes_attempted} routes reached / ${report.active_notes_remaining} notes still tracked`);
     } catch (error) {
       setStatus(`PANIC error: ${String(error)}`);
+    } finally {
+      setPanicBusy(false);
     }
   };
   const saveProject = async () => {
@@ -1849,6 +1882,8 @@ export function LiminalDesktop() {
     <AppHeader
       project={project}
       playing={playing}
+      transportBusy={transportBusy}
+      panicBusy={panicBusy}
       history={history}
       status={status}
       onTransport={() => void transport()}
@@ -1926,7 +1961,7 @@ export function LiminalDesktop() {
         </label>
         <RouteHealth routes={playbackLiveStatus?.routes ?? lastRouteStatuses} />
         <label>INPUT MONITOR
-          <select value={inputId} onChange={event => void chooseInput(event.target.value)}>
+          <select disabled={inputBusy} value={inputId} onChange={event => void chooseInput(event.target.value)}>
             <option value="">Disabled</option>
             {inputs.map(port => <option key={port.id} value={port.id}>{port.name}</option>)}
           </select>

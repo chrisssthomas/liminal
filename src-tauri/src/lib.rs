@@ -41,6 +41,7 @@ mod import_commands;
 mod midi_commands;
 mod motif_commands;
 mod motif_ui;
+mod native_task;
 mod note_commands;
 mod performance_commands;
 mod procedural_commands;

@@ -200,6 +200,7 @@ pub(super) struct AppState {
     pub(super) history: Arc<Mutex<EditHistory>>,
     pub(super) transport: Mutex<Transport>,
     pub(super) playback: Arc<Mutex<Option<PlaybackSession>>>,
+    pub(super) transport_transition: Arc<std::sync::atomic::AtomicU8>,
     pub(super) input_monitor: Mutex<Option<InputMonitor>>,
     pub(super) recording: Mutex<Option<RecordingCapture>>,
     pub(super) controller_worker: Mutex<Option<controller_commands::ControllerInputWorker>>,

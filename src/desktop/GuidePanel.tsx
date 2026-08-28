@@ -49,6 +49,7 @@ export function GuidePanel() {
     </div>
     <div className="guide-notes">
       <p><b>No MIDI?</b> Confirm Live's Track input is enabled, Monitor is In, and LIMINAL's route says ONLINE.</p>
+      <p><b>Start times out?</b> A MIDI driver did not answer. LIMINAL remains usable: refresh MIDI ports or select another output, then press Start again.</p>
       <p><b>Wrong tempo?</b> Use Link or MIDI Clock, never both. Link is recommended for Live on the same computer.</p>
       <p><b>Updating?</b> Close LIMINAL and run the newer installer over the existing version. Projects and settings remain in place.</p>
     </div>

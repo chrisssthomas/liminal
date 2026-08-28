@@ -1,9 +1,52 @@
 use super::*;
+use crate::native_task::{MIDI_OPERATION_TIMEOUT, bounded_native_call};
+use std::convert::Infallible;
+use std::sync::atomic::{AtomicU8, Ordering as AtomicOrdering};
+
+const TRANSPORT_IDLE: u8 = 0;
+const TRANSPORT_STARTING: u8 = 1;
+const TRANSPORT_STOPPING: u8 = 2;
+
+struct TransportTransitionGuard {
+    state: Arc<AtomicU8>,
+}
+
+impl TransportTransitionGuard {
+    fn begin(state: &AppState, transition: u8) -> Result<Self, String> {
+        state
+            .transport_transition
+            .compare_exchange(
+                TRANSPORT_IDLE,
+                transition,
+                AtomicOrdering::AcqRel,
+                AtomicOrdering::Acquire,
+            )
+            .map_err(|active| match active {
+                TRANSPORT_STARTING => "transport is already starting".to_owned(),
+                TRANSPORT_STOPPING => "transport is already stopping".to_owned(),
+                _ => "transport is busy".to_owned(),
+            })?;
+        Ok(Self {
+            state: Arc::clone(&state.transport_transition),
+        })
+    }
+}
+
+impl Drop for TransportTransitionGuard {
+    fn drop(&mut self) {
+        self.state.store(TRANSPORT_IDLE, AtomicOrdering::Release);
+    }
+}
 
 #[tauri::command]
-pub(super) fn start_transport(state: tauri::State<AppState>) -> Result<(), String> {
-    let mut playback = state.playback.lock().map_err(|error| error.to_string())?;
-    if playback.is_some() {
+pub(super) async fn start_transport(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    let _transition = TransportTransitionGuard::begin(&state, TRANSPORT_STARTING)?;
+    if state
+        .playback
+        .lock()
+        .map_err(|error| error.to_string())?
+        .is_some()
+    {
         return Err("transport is already playing".into());
     }
     let mut project = state
@@ -48,72 +91,108 @@ pub(super) fn start_transport(state: tauri::State<AppState>) -> Result<(), Strin
         0
     };
 
-    let session = if project.midi_clock_slave.enabled {
-        PlaybackSession::start_routed_external_clock(project.clone())
-    } else {
-        PlaybackSession::start_routed_delayed(project.clone(), delay_micros)
-    }
-    .map_err(|error| {
-        if published_link_start {
-            let _ = state.link.request_stop();
-        }
-        error.to_string()
-    })?;
-    if project.midi_clock_slave.enabled {
-        let clock = state.clock.snapshot();
-        if clock.running {
-            session
-                .external_transport(
+    let playback_project = project.clone();
+    let external_clock = project
+        .midi_clock_slave
+        .enabled
+        .then(|| state.clock.snapshot());
+    let session = bounded_native_call(
+        "MIDI transport startup",
+        MIDI_OPERATION_TIMEOUT,
+        move || {
+            let session = if playback_project.midi_clock_slave.enabled {
+                PlaybackSession::start_routed_external_clock(playback_project)
+            } else {
+                PlaybackSession::start_routed_delayed(playback_project, delay_micros)
+            }?;
+            if let Some(clock) = external_clock
+                && clock.running
+            {
+                session.external_transport(
                     clock
                         .last_transport
                         .unwrap_or(liminal_midi::MidiClockTransport::Continue),
                     clock.tempo_bpm,
                     clock.song_position_sixteenths,
-                )
-                .map_err(|error| error.to_string())?;
+                )?;
+            }
+            Ok::<_, liminal_midi::MidiError>(session)
+        },
+    )
+    .await;
+    let session = match session {
+        Ok(session) => session,
+        Err(error) => {
+            if published_link_start {
+                let _ = state.link.request_stop();
+            }
+            return Err(error);
         }
+    };
+
+    let snapshot_to_persist = {
+        let mut current = state.project.lock().map_err(|error| error.to_string())?;
+        if project.link.enabled {
+            current.tempo_bpm = project.tempo_bpm;
+        }
+        if captured_performance_origin && current.performance_origin.is_none() {
+            current.performance_origin = project.performance_origin;
+            Some(current.clone())
+        } else {
+            None
+        }
+    };
+    if let Some(snapshot) = snapshot_to_persist
+        && let Err(error) = persist_if_configured(&state, &snapshot)
+    {
+        if published_link_start {
+            let _ = state.link.request_stop();
+        }
+        drop(session);
+        return Err(error);
     }
-    *state.project.lock().map_err(|error| error.to_string())? = project;
-    *playback = Some(session);
+    *state.playback.lock().map_err(|error| error.to_string())? = Some(session);
     state
         .transport
         .lock()
         .map_err(|error| error.to_string())?
         .start();
-    if captured_performance_origin {
-        let snapshot = state
-            .project
-            .lock()
-            .map_err(|error| error.to_string())?
-            .clone();
-        persist_if_configured(&state, &snapshot)?;
-    }
     Ok(())
 }
 
 #[tauri::command]
-pub(super) fn stop_transport(state: tauri::State<AppState>) -> Result<PlaybackReport, String> {
+pub(super) async fn stop_transport(
+    state: tauri::State<'_, AppState>,
+) -> Result<PlaybackReport, String> {
+    let _transition = TransportTransitionGuard::begin(&state, TRANSPORT_STOPPING)?;
     let stop_link = {
         let project = state.project.lock().map_err(|error| error.to_string())?;
         project.link.enabled && project.link.start_stop_sync
     };
-    if stop_link {
-        state
-            .link
-            .request_stop()
-            .map_err(|error| error.to_string())?;
-    }
+    let link_error = stop_link
+        .then(|| state.link.request_stop().map_err(|error| error.to_string()))
+        .transpose()
+        .err();
     let session = state
         .playback
         .lock()
         .map_err(|error| error.to_string())?
         .take();
-    let report = session.map(PlaybackSession::stop).unwrap_or_default();
     state
         .transport
         .lock()
         .map_err(|error| error.to_string())?
         .stop();
+    let report = if let Some(session) = session {
+        bounded_native_call(
+            "MIDI transport shutdown",
+            MIDI_OPERATION_TIMEOUT,
+            move || Ok::<_, Infallible>(session.stop()),
+        )
+        .await?
+    } else {
+        PlaybackReport::default()
+    };
     if !report.scene_launches.is_empty()
         || !report.macro_movements.is_empty()
         || !report.track_mutes.is_empty()
@@ -154,11 +233,19 @@ pub(super) fn stop_transport(state: tauri::State<AppState>) -> Result<PlaybackRe
         drop(project);
         persist_if_configured(&state, &snapshot)?;
     }
+    if let Some(error) = link_error {
+        return Err(format!("MIDI stopped, but Link stop failed: {error}"));
+    }
     Ok(report)
 }
 
 #[tauri::command]
 pub(super) fn transport_state(state: tauri::State<AppState>) -> &'static str {
+    match state.transport_transition.load(AtomicOrdering::Acquire) {
+        TRANSPORT_STARTING => return "starting",
+        TRANSPORT_STOPPING => return "stopping",
+        _ => {}
+    }
     match state
         .transport
         .lock()
@@ -183,16 +270,22 @@ pub(super) fn playback_status(state: tauri::State<AppState>) -> Result<PlaybackL
 }
 
 #[tauri::command]
-pub(super) fn panic_midi(state: tauri::State<AppState>) -> Result<PanicReport, String> {
-    let playback = state.playback.lock().map_err(|error| error.to_string())?;
-    if let Some(session) = playback.as_ref() {
-        return session.panic().map_err(|error| error.to_string());
-    }
-    drop(playback);
+pub(super) async fn panic_midi(state: tauri::State<'_, AppState>) -> Result<PanicReport, String> {
+    let playback = Arc::clone(&state.playback);
     let project = state
         .project
         .lock()
         .map_err(|error| error.to_string())?
         .clone();
-    panic_project(&project).map_err(|error| error.to_string())
+    bounded_native_call("MIDI panic", MIDI_OPERATION_TIMEOUT, move || {
+        let playback = playback.lock().map_err(|error| {
+            liminal_midi::MidiError::Render(format!("playback lock failed: {error}"))
+        })?;
+        if let Some(session) = playback.as_ref() {
+            session.panic()
+        } else {
+            panic_project(&project)
+        }
+    })
+    .await
 }

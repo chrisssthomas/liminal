@@ -1,7 +1,5 @@
 use super::*;
-use std::time::Duration;
-
-const MIDI_DISCOVERY_TIMEOUT: Duration = Duration::from_secs(3);
+use crate::native_task::{MIDI_DISCOVERY_TIMEOUT, MIDI_OPERATION_TIMEOUT, bounded_native_call};
 
 async fn bounded_midi_call<T, E, F>(label: &'static str, operation: F) -> Result<T, String>
 where
@@ -9,28 +7,7 @@ where
     E: std::fmt::Display + Send + 'static,
     F: FnOnce() -> Result<T, E> + Send + 'static,
 {
-    bounded_midi_call_with_timeout(label, MIDI_DISCOVERY_TIMEOUT, operation).await
-}
-
-async fn bounded_midi_call_with_timeout<T, E, F>(
-    label: &'static str,
-    timeout: Duration,
-    operation: F,
-) -> Result<T, String>
-where
-    T: Send + 'static,
-    E: std::fmt::Display + Send + 'static,
-    F: FnOnce() -> Result<T, E> + Send + 'static,
-{
-    let task = tauri::async_runtime::spawn_blocking(operation);
-    match tokio::time::timeout(timeout, task).await {
-        Ok(Ok(result)) => result.map_err(|error| error.to_string()),
-        Ok(Err(error)) => Err(format!("{label} worker failed: {error}")),
-        Err(_) => Err(format!(
-            "{label} timed out after {} seconds; the application remains available",
-            timeout.as_secs_f32()
-        )),
-    }
+    bounded_native_call(label, MIDI_DISCOVERY_TIMEOUT, operation).await
 }
 
 #[tauri::command]
@@ -57,24 +34,6 @@ pub(super) async fn midi_inputs() -> Result<Vec<PortInfo>, String> {
     bounded_midi_call("MIDI input discovery", list_inputs).await
 }
 
-#[cfg(test)]
-mod discovery_tests {
-    use super::*;
-
-    #[test]
-    fn blocking_midi_driver_cannot_hold_the_command_open_indefinitely() {
-        let result = tauri::async_runtime::block_on(bounded_midi_call_with_timeout(
-            "test MIDI discovery",
-            Duration::from_millis(10),
-            || {
-                std::thread::sleep(Duration::from_millis(100));
-                Ok::<_, std::convert::Infallible>(())
-            },
-        ));
-        assert!(result.unwrap_err().contains("timed out"));
-    }
-}
-
 #[tauri::command]
 pub(super) fn select_midi_output(
     state: tauri::State<AppState>,
@@ -96,11 +55,27 @@ pub(super) fn select_midi_output(
 }
 
 #[tauri::command]
-pub(super) fn connect_midi_input(
-    state: tauri::State<AppState>,
+pub(super) async fn connect_midi_input(
+    state: tauri::State<'_, AppState>,
     port_id: String,
 ) -> Result<(), String> {
-    let (monitor, worker) = controller_commands::connect_input_runtime(&state, &port_id)?;
+    let clock = Arc::clone(&state.clock);
+    let project = Arc::clone(&state.project);
+    let project_path = Arc::clone(&state.project_path);
+    let playback = Arc::clone(&state.playback);
+    let runtime = Arc::clone(&state.controller_runtime);
+    let (monitor, worker) =
+        bounded_native_call("MIDI input connection", MIDI_OPERATION_TIMEOUT, move || {
+            controller_commands::connect_input_runtime_owned(
+                &port_id,
+                clock,
+                project,
+                project_path,
+                playback,
+                runtime,
+            )
+        })
+        .await?;
     controller_commands::install_input_runtime(&state, monitor, worker)
 }
 
