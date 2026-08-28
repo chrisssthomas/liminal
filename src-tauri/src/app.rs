@@ -46,6 +46,7 @@ pub fn run() {
     )
     .expect("external MIDI Clock monitor must start");
     let run_result = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .manage(AppState {
             project,
             project_path: Arc::new(Mutex::new(None)),

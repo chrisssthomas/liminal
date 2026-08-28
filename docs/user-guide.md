@@ -34,7 +34,7 @@ The UI transports the seed as decimal text so JavaScript cannot round a 64-bit v
 
 ## Route to Ableton
 
-1. Open the native Windows app and confirm **Built-in MIDI Port** reports **Online**. If it reports **Runtime Required**, follow the displayed Microsoft Windows MIDI Services RC4 release link, install the x64 App SDK Runtime only if you accept its pre-release/unsigned status, and restart LIMINAL.
+1. Open the native Windows app and confirm **Built-in MIDI Port** reports **Online**. If it reports **Runtime Required**, choose **Open Microsoft Download**, install the matching x64 Windows MIDI Services runtime only if you accept its pre-release/unsigned status, then restart LIMINAL or press **Refresh MIDI Ports**. The same refresh button discovers ordinary MIDI ports added after launch.
 2. In Live Settings > Link, Tempo & MIDI, enable **Track** for the `LIMINAL To Live` Input.
 3. On four Live MIDI tracks, choose `LIMINAL To Live` as MIDI From and select channels 10, 1, 2, and 3 for Drums, Bass, Harmony, and Lead.
 4. Put instruments on the tracks and set Monitor to In (or arm with Auto monitoring).

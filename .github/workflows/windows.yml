@@ -22,7 +22,7 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm run build
-      - run: cargo test --workspace --exclude liminal-app
+      - run: cargo test --workspace --exclude liminal-app --quiet
       - run: cargo clippy --workspace --exclude liminal-app --all-targets -- -D warnings
 
   windows-bundle:
@@ -40,7 +40,7 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm run build
-      - run: cargo test --workspace --all-targets
+      - run: cargo test --workspace --all-targets --quiet
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: npm run tauri -- build
       - uses: actions/upload-artifact@v4

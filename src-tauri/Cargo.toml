@@ -27,3 +27,4 @@ liminal-export = { path = "../crates/liminal-export" }
 liminal-import = { path = "../crates/liminal-import" }
 serde.workspace = true
 tauri = { version = "2.8", features = [] }
+tauri-plugin-opener = "2"

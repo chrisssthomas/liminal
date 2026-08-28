@@ -1,3 +1,5 @@
+import { openUrl } from '@tauri-apps/plugin-opener';
+import { useState } from 'react';
 import type { ManagedVirtualPortStatus } from '../desktop/contracts';
 
 type ManagedVirtualPortProps = {
@@ -16,6 +18,8 @@ const stateLabel: Record<ManagedVirtualPortStatus['state'], string> = {
 };
 
 export function ManagedVirtualPort({ status }: ManagedVirtualPortProps) {
+  const [openError, setOpenError] = useState<string | null>(null);
+
   if (!status) {
     return <section className="managed-midi pending">
       <span>BUILT-IN MIDI PORT</span>
@@ -24,6 +28,15 @@ export function ManagedVirtualPort({ status }: ManagedVirtualPortProps) {
   }
 
   const ready = status.state === 'ready';
+  const openRuntimePage = async () => {
+    try {
+      await openUrl(status.runtime_download_url);
+      setOpenError(null);
+    } catch (error) {
+      setOpenError(String(error));
+    }
+  };
+
   return <section className={`managed-midi ${ready ? 'ready' : 'unavailable'}`}>
     <div>
       <span>BUILT-IN MIDI PORT</span>
@@ -33,10 +46,11 @@ export function ManagedVirtualPort({ status }: ManagedVirtualPortProps) {
     <p>{status.detail}</p>
     {!ready && status.state !== 'unsupported_platform' && <div className="managed-midi-runtime">
       <p>Install Microsoft's matching Windows MIDI Services runtime, then refresh MIDI.</p>
-      <a href={status.runtime_download_url} target="_blank" rel="noreferrer">
+      <button type="button" onClick={() => void openRuntimePage()}>
         OPEN MICROSOFT DOWNLOAD
-      </a>
+      </button>
       <p>Or select any installed virtual MIDI output below.</p>
+      {openError && <p className="managed-midi-open-error">Could not open the browser: {openError}</p>}
     </div>}
   </section>;
 }

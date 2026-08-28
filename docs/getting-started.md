@@ -19,7 +19,7 @@ The second command installs or upgrades the MSI for the current Windows user. Pr
 LIMINAL is a standalone MIDI sequencer. On Windows it publishes an app-owned endpoint named `LIMINAL To Live`; the endpoint exists while LIMINAL is open and carries notes, controllers, and optional outgoing MIDI Clock.
 
 1. Open LIMINAL and check **MIDI Routing → Built-in MIDI Port**.
-2. If it says **Runtime Required**, install the x64 App SDK Runtime from Microsoft's [Windows MIDI Services RC4 release](https://github.com/microsoft/MIDI/releases/tag/rc-4), then restart LIMINAL. RC4 is currently a pre-release and its installer is unsigned; review Microsoft's release notes and Windows warning before installing it.
+2. If it says **Runtime Required**, use **Open Microsoft Download** and install the x64 package from Microsoft's matching [Windows MIDI Services RC4 release](https://github.com/microsoft/MIDI/releases/tag/rc-4). RC4 is currently a pre-release and its installer is unsigned; review Microsoft's release notes and Windows warning before installing it. Restart LIMINAL or press **Refresh MIDI Ports** after installation.
 3. In Live, open **Settings → Link, Tempo & MIDI**.
 4. Under MIDI Ports, enable **Track** for the `LIMINAL To Live` input.
 5. Create MIDI tracks in Live and load instruments on them.
