@@ -202,12 +202,7 @@ mod platform {
         let mut initialization = port()
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if initialization.handle.is_none()
-            && !matches!(
-                initialization.status.state,
-                ManagedVirtualPortState::RuntimeMissing
-            )
-        {
+        if initialization.handle.is_none() {
             *initialization = initialize();
         }
         initialization.status.clone()
@@ -287,6 +282,10 @@ pub fn managed_virtual_port_status() -> ManagedVirtualPortStatus {
     platform::status()
 }
 
+pub fn refresh_managed_virtual_port_status() -> ManagedVirtualPortStatus {
+    platform::connect_status()
+}
+
 pub fn shutdown_managed_virtual_port() {
     platform::shutdown();
 }
@@ -326,5 +325,6 @@ mod tests {
         let status = platform::connect_status();
         assert_eq!(status.state, ManagedVirtualPortState::UnsupportedPlatform);
         assert!(status.port_info().is_none());
+        assert_eq!(refresh_managed_virtual_port_status(), status);
     }
 }

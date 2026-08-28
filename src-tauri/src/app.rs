@@ -66,6 +66,7 @@ pub fn run() {
             midi_commands::midi_outputs,
             midi_commands::midi_inputs,
             midi_commands::managed_virtual_midi_status,
+            midi_commands::refresh_managed_virtual_midi_status,
             settings_commands::project_summary,
             project_commands::new_empty_project,
             project_commands::duplicate_pattern,

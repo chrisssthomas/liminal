@@ -834,6 +834,24 @@ export function LiminalDesktop() {
     }
   };
 
+  const refreshMidiEnvironment = async () => {
+    try {
+      const managed = await invoke<ManagedVirtualPortStatus>('refresh_managed_virtual_midi_status');
+      const [availableOutputs, availableInputs] = await Promise.all([
+        invoke<PortInfo[]>('midi_outputs'),
+        invoke<PortInfo[]>('midi_inputs'),
+      ]);
+      setManagedMidi(managed);
+      setOutputs(availableOutputs);
+      setInputs(availableInputs);
+      setStatus(managed.state === 'ready'
+        ? 'MIDI refreshed / built-in port online'
+        : `MIDI refreshed / ${availableOutputs.length} output${availableOutputs.length === 1 ? '' : 's'} available`);
+    } catch (error) {
+      setStatus(`MIDI refresh error: ${String(error)}`);
+    }
+  };
+
   const chooseChannel = async (displayChannel: number) => {
     if (selectedTrackId === null) return;
     const channel = displayChannel === 0 ? null : displayChannel - 1;
@@ -1850,6 +1868,7 @@ export function LiminalDesktop() {
       />      <div className="routing">
         <h2>MIDI ROUTING</h2>
         <ManagedVirtualPort status={managedMidi} />
+        <button className="utility" onClick={() => void refreshMidiEnvironment()}>REFRESH MIDI PORTS</button>
         <label>OUTPUT
           <select
             value={selectedTrack?.destination.startsWith('output:') ? selectedTrack.destination : ''}

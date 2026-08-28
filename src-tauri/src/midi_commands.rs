@@ -11,6 +11,11 @@ pub(super) fn managed_virtual_midi_status() -> ManagedVirtualPortStatus {
 }
 
 #[tauri::command]
+pub(super) fn refresh_managed_virtual_midi_status() -> ManagedVirtualPortStatus {
+    refresh_managed_virtual_port_status()
+}
+
+#[tauri::command]
 pub(super) fn midi_inputs() -> Result<Vec<PortInfo>, String> {
     list_inputs().map_err(|error| error.to_string())
 }

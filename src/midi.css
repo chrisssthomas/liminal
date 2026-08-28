@@ -75,12 +75,19 @@
   margin: 6px 0 0;
 }
 
-.managed-midi-runtime code {
-  display: block;
-  margin-top: 5px;
-  overflow-wrap: anywhere;
-  color: #879a8b;
-  font-size: 9px;
+.managed-midi-runtime a {
+  display: inline-block;
+  margin-top: 7px;
+  color: #a7caae;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-decoration: none;
+}
+
+.managed-midi-runtime a:hover {
+  color: #d7e5da;
+  text-decoration: underline;
 }
 
 .controller-learn {

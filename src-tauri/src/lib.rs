@@ -20,6 +20,7 @@ use liminal_midi::{
     InputEvent, InputMonitor, MANAGED_VIRTUAL_OUTPUT_ID, ManagedVirtualPortStatus,
     MidiClockSnapshot, PanicReport, PlaybackLiveStatus, PlaybackReport, PlaybackSession, PortInfo,
     list_inputs, list_outputs, managed_virtual_port_status, panic_project,
+    refresh_managed_virtual_port_status,
 };
 use liminal_time::MusicalTime;
 use serde::{Deserialize, Serialize};

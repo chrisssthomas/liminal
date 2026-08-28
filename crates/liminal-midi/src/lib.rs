@@ -23,7 +23,7 @@ pub use reconnect::{RouteConnectionState, RouteStatus};
 pub use virtual_port::{
     MANAGED_VIRTUAL_OUTPUT_ID, MANAGED_VIRTUAL_OUTPUT_NAME, ManagedVirtualPortState,
     ManagedVirtualPortStatus, is_managed_virtual_output, managed_virtual_port_status,
-    shutdown_managed_virtual_port,
+    refresh_managed_virtual_port_status, shutdown_managed_virtual_port,
 };
 
 #[cfg(test)]

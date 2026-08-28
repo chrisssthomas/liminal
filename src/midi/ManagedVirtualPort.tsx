@@ -31,9 +31,12 @@ export function ManagedVirtualPort({ status }: ManagedVirtualPortProps) {
     </div>
     <b>{status.name}</b>
     <p>{status.detail}</p>
-    {!ready && status.state !== 'unsupported_platform' && <p className="managed-midi-runtime">
-      Install Microsoft Windows MIDI Services RC4, then restart LIMINAL.<br />
-      <code>{status.runtime_download_url}</code>
-    </p>}
+    {!ready && status.state !== 'unsupported_platform' && <div className="managed-midi-runtime">
+      <p>Install Microsoft's matching Windows MIDI Services runtime, then refresh MIDI.</p>
+      <a href={status.runtime_download_url} target="_blank" rel="noreferrer">
+        OPEN MICROSOFT DOWNLOAD
+      </a>
+      <p>Or select any installed virtual MIDI output below.</p>
+    </div>}
   </section>;
 }
