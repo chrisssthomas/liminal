@@ -8,6 +8,7 @@ type ManagedVirtualPortProps = {
 
 const stateLabel: Record<ManagedVirtualPortStatus['state'], string> = {
   ready: 'ONLINE',
+  initializing: 'STARTING IN BACKGROUND',
   unsupported_platform: 'WINDOWS BUILD ONLY',
   runtime_missing: 'RUNTIME REQUIRED',
   service_unavailable: 'SERVICE OFFLINE',
@@ -44,7 +45,8 @@ export function ManagedVirtualPort({ status }: ManagedVirtualPortProps) {
     </div>
     <b>{status.name}</b>
     <p>{status.detail}</p>
-    {!ready && status.state !== 'unsupported_platform' && <div className="managed-midi-runtime">
+    {!ready && !['initializing', 'unsupported_platform'].includes(status.state)
+      && <div className="managed-midi-runtime">
       <p>Install Microsoft's matching Windows MIDI Services runtime, then refresh MIDI.</p>
       <button type="button" onClick={() => void openRuntimePage()}>
         OPEN MICROSOFT DOWNLOAD

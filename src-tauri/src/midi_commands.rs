@@ -1,8 +1,41 @@
 use super::*;
+use std::time::Duration;
+
+const MIDI_DISCOVERY_TIMEOUT: Duration = Duration::from_secs(3);
+
+async fn bounded_midi_call<T, E, F>(label: &'static str, operation: F) -> Result<T, String>
+where
+    T: Send + 'static,
+    E: std::fmt::Display + Send + 'static,
+    F: FnOnce() -> Result<T, E> + Send + 'static,
+{
+    bounded_midi_call_with_timeout(label, MIDI_DISCOVERY_TIMEOUT, operation).await
+}
+
+async fn bounded_midi_call_with_timeout<T, E, F>(
+    label: &'static str,
+    timeout: Duration,
+    operation: F,
+) -> Result<T, String>
+where
+    T: Send + 'static,
+    E: std::fmt::Display + Send + 'static,
+    F: FnOnce() -> Result<T, E> + Send + 'static,
+{
+    let task = tauri::async_runtime::spawn_blocking(operation);
+    match tokio::time::timeout(timeout, task).await {
+        Ok(Ok(result)) => result.map_err(|error| error.to_string()),
+        Ok(Err(error)) => Err(format!("{label} worker failed: {error}")),
+        Err(_) => Err(format!(
+            "{label} timed out after {} seconds; the application remains available",
+            timeout.as_secs_f32()
+        )),
+    }
+}
 
 #[tauri::command]
-pub(super) fn midi_outputs() -> Result<Vec<PortInfo>, String> {
-    list_outputs().map_err(|error| error.to_string())
+pub(super) async fn midi_outputs() -> Result<Vec<PortInfo>, String> {
+    bounded_midi_call("MIDI output discovery", list_outputs).await
 }
 
 #[tauri::command]
@@ -11,13 +44,35 @@ pub(super) fn managed_virtual_midi_status() -> ManagedVirtualPortStatus {
 }
 
 #[tauri::command]
-pub(super) fn refresh_managed_virtual_midi_status() -> ManagedVirtualPortStatus {
-    refresh_managed_virtual_port_status()
+pub(super) async fn refresh_managed_virtual_midi_status() -> Result<ManagedVirtualPortStatus, String>
+{
+    bounded_midi_call("Windows MIDI Services endpoint initialization", || {
+        Ok::<_, std::convert::Infallible>(refresh_managed_virtual_port_status())
+    })
+    .await
 }
 
 #[tauri::command]
-pub(super) fn midi_inputs() -> Result<Vec<PortInfo>, String> {
-    list_inputs().map_err(|error| error.to_string())
+pub(super) async fn midi_inputs() -> Result<Vec<PortInfo>, String> {
+    bounded_midi_call("MIDI input discovery", list_inputs).await
+}
+
+#[cfg(test)]
+mod discovery_tests {
+    use super::*;
+
+    #[test]
+    fn blocking_midi_driver_cannot_hold_the_command_open_indefinitely() {
+        let result = tauri::async_runtime::block_on(bounded_midi_call_with_timeout(
+            "test MIDI discovery",
+            Duration::from_millis(10),
+            || {
+                std::thread::sleep(Duration::from_millis(100));
+                Ok::<_, std::convert::Infallible>(())
+            },
+        ));
+        assert!(result.unwrap_err().contains("timed out"));
+    }
 }
 
 #[tauri::command]

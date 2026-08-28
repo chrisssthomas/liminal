@@ -10,6 +10,7 @@ pub const MIDI_SERVICES_RUNTIME_URL: &str = "https://github.com/microsoft/MIDI/r
 #[serde(rename_all = "snake_case")]
 pub enum ManagedVirtualPortState {
     Ready,
+    Initializing,
     UnsupportedPlatform,
     RuntimeMissing,
     ServiceUnavailable,
@@ -51,6 +52,10 @@ impl ManagedVirtualPortStatus {
             name: self.name.clone(),
             direction: PortDirection::Output,
         })
+    }
+
+    fn initializing(detail: impl Into<String>) -> Self {
+        Self::unavailable(ManagedVirtualPortState::Initializing, detail)
     }
 }
 
@@ -191,11 +196,19 @@ mod platform {
     }
 
     pub(super) fn status() -> ManagedVirtualPortStatus {
-        port()
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .status
-            .clone()
+        let Some(port) = PORT.get() else {
+            return ManagedVirtualPortStatus::initializing(
+                "The LIMINAL endpoint will initialize in the background",
+            );
+        };
+        port.try_lock().map_or_else(
+            |_| {
+                ManagedVirtualPortStatus::initializing(
+                    "Windows MIDI Services endpoint initialization is still running",
+                )
+            },
+            |initialization| initialization.status.clone(),
+        )
     }
 
     pub(super) fn connect_status() -> ManagedVirtualPortStatus {
@@ -210,10 +223,10 @@ mod platform {
 
     pub(super) fn shutdown() {
         if let Some(port) = PORT.get() {
-            let mut initialization = port
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            initialization.handle = None;
+            // Never keep application shutdown waiting on a stuck Windows MIDI Services call.
+            if let Ok(mut initialization) = port.try_lock() {
+                initialization.handle = None;
+            }
         }
     }
 

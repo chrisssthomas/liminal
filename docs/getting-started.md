@@ -4,7 +4,7 @@ This is the shortest route from a fresh install to hearing LIMINAL drive Ableton
 
 ## 1. Install or update
 
-Close LIMINAL, then run the newest MSI. If an older LIMINAL MSI is installed, Windows upgrades it in place; do not uninstall first. Keep using the same installer family for later releases. Developers can build and install from Ubuntu WSL:
+Close LIMINAL, then run the newest `LIMINAL_*_x64-setup.exe`. It updates the current-user installation in place; do not uninstall first. MSI is reserved for administrator-managed deployment. Developers can build and install from Ubuntu WSL:
 
 ```sh
 cd /mnt/c/Users/nikea/Documents/Coproduction/liminal
@@ -12,7 +12,7 @@ bash scripts/from-wsl bundle
 bash scripts/from-wsl install
 ```
 
-The second command installs or upgrades the MSI for the current Windows user. Projects are ordinary JSON files and are not removed by an upgrade.
+The second command installs or upgrades the current-user setup package. Projects are ordinary JSON files and are not removed by an upgrade.
 
 ## 2. Connect notes to Ableton Live
 

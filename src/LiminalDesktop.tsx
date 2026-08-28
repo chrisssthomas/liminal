@@ -354,25 +354,49 @@ export function LiminalDesktop() {
       .catch(error => setStatus('evolution preview error: ' + String(error)));
   }, [selectedEvolution, previewCycle]);
   useEffect(() => {
-    Promise.all([
-      invoke<ProjectSummary>('project_summary'),
-      invoke<PortInfo[]>('midi_outputs'),
-      invoke<PortInfo[]>('midi_inputs'),
-      invoke<ManagedVirtualPortStatus>('managed_virtual_midi_status'),
-    ])
-      .then(([summary, availableOutputs, availableInputs, managed]) => {
+    let cancelled = false;
+    void invoke<ProjectSummary>('project_summary')
+      .then(summary => {
+        if (cancelled) return;
         setProject(summary);
         setSelectedTrackId(summary.tracks[0]?.id ?? null);
-        setOutputs(availableOutputs);
-        setInputs(availableInputs);
-        setManagedMidi(managed);
         setInputId(summary.midi_clock_input ?? '');
-        setStatus(managed.state === 'ready'
-          ? 'engine connected / built-in MIDI port online'
-          : 'engine connected / built-in MIDI port needs Windows MIDI Services');
+        setStatus('engine connected / MIDI discovery running in the background');
         void invoke<HistoryStatus>('history_status').then(setHistory);
       })
       .catch(error => setStatus(`engine error: ${String(error)}`));
+
+    void invoke<PortInfo[]>('midi_outputs')
+      .then(available => { if (!cancelled) setOutputs(available); })
+      .catch(error => { if (!cancelled) setStatus(`MIDI outputs unavailable: ${String(error)}`); });
+    void invoke<PortInfo[]>('midi_inputs')
+      .then(available => { if (!cancelled) setInputs(available); })
+      .catch(error => { if (!cancelled) setStatus(`MIDI inputs unavailable: ${String(error)}`); });
+    void invoke<ManagedVirtualPortStatus>('managed_virtual_midi_status')
+      .then(managed => { if (!cancelled) setManagedMidi(managed); });
+
+    const initialization = window.setTimeout(() => {
+      void invoke<ManagedVirtualPortStatus>('refresh_managed_virtual_midi_status')
+        .then(managed => {
+          if (cancelled) return;
+          setManagedMidi(managed);
+          setStatus(managed.state === 'ready'
+            ? 'engine connected / built-in MIDI port online'
+            : `engine connected / ${managed.detail}`);
+          if (managed.state === 'ready') {
+            void invoke<PortInfo[]>('midi_outputs').then(available => {
+              if (!cancelled) setOutputs(available);
+            });
+          }
+        })
+        .catch(error => {
+          if (!cancelled) setStatus(`built-in MIDI port unavailable: ${String(error)}`);
+        });
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(initialization);
+    };
   }, []);
 
   useEffect(() => {

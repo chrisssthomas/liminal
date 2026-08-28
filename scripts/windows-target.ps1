@@ -70,8 +70,8 @@ try {
                 throw "Close LIMINAL before installing an update."
             }
 
-            $MsiDirectory = Join-Path $TargetDirectory "release\bundle\msi"
-            $Installer = Get-ChildItem -LiteralPath $MsiDirectory -Filter "LIMINAL_*_x64_en-US.msi" -File -ErrorAction SilentlyContinue |
+            $SetupDirectory = Join-Path $TargetDirectory "release\bundle\nsis"
+            $Installer = Get-ChildItem -LiteralPath $SetupDirectory -Filter "LIMINAL_*_x64-setup.exe" -File -ErrorAction SilentlyContinue |
                 Sort-Object {
                     if ($_.BaseName -match '^LIMINAL_(?<version>\d+\.\d+\.\d+)_') {
                         [version]$Matches.version
@@ -82,18 +82,13 @@ try {
                 } -Descending |
                 Select-Object -First 1
             if (-not $Installer) {
-                throw "No MSI exists in $MsiDirectory. Run 'bash scripts/from-wsl bundle' first."
+                throw "No current-user setup executable exists in $SetupDirectory. Run 'bash scripts/from-wsl bundle' first."
             }
 
             Write-Host "Installing or upgrading from $($Installer.FullName)"
-            $InstallProcess = Start-Process -FilePath "msiexec.exe" -ArgumentList @(
-                "/i", "`"$($Installer.FullName)`"", "/passive", "/norestart"
-            ) -Wait -PassThru
-            if ($InstallProcess.ExitCode -notin @(0, 1641, 3010)) {
-                throw "Windows Installer failed with exit code $($InstallProcess.ExitCode)."
-            }
-            if ($InstallProcess.ExitCode -in @(1641, 3010)) {
-                Write-Warning "The update succeeded and Windows requested a restart."
+            $InstallProcess = Start-Process -FilePath $Installer.FullName -ArgumentList "/S" -Wait -PassThru
+            if ($InstallProcess.ExitCode -ne 0) {
+                throw "LIMINAL current-user setup failed with exit code $($InstallProcess.ExitCode)."
             }
         }
     }

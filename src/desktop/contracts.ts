@@ -40,7 +40,7 @@ export type PortInfo = {
 export type ManagedVirtualPortStatus = {
   id: string;
   name: string;
-  state: 'ready' | 'unsupported_platform' | 'runtime_missing' | 'service_unavailable'
+  state: 'ready' | 'initializing' | 'unsupported_platform' | 'runtime_missing' | 'service_unavailable'
     | 'transport_unavailable' | 'creation_failed' | 'connection_failed' | 'send_failed';
   client_endpoint_id: string | null;
   detail: string;
