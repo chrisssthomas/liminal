@@ -2149,7 +2149,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-app"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "liminal-control",
  "liminal-core",
@@ -2171,7 +2171,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-cli"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "clap",
  "liminal-core",
@@ -2187,7 +2187,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-control"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "liminal-core",
  "liminal-time",
@@ -2195,7 +2195,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-core"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "blake3",
  "liminal-time",
@@ -2207,7 +2207,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-engine"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "liminal-core",
  "liminal-evolution",
@@ -2223,14 +2223,14 @@ dependencies = [
 
 [[package]]
 name = "liminal-evolution"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "liminal-core",
 ]
 
 [[package]]
 name = "liminal-export"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "liminal-core",
  "liminal-engine",
@@ -2242,7 +2242,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-import"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "blake3",
  "liminal-core",
@@ -2255,7 +2255,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-link"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "rusty_link",
  "serde",
@@ -2264,7 +2264,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-midi"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "cc",
  "liminal-core",
@@ -2277,7 +2277,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-music"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "liminal-core",
  "liminal-time",
@@ -2287,7 +2287,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-script"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "liminal-core",
  "liminal-time",
@@ -2295,7 +2295,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-time"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "serde",
  "thiserror 2.0.19",
@@ -2303,7 +2303,7 @@ dependencies = [
 
 [[package]]
 name = "liminal-tuning"
-version = "0.2.1"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
